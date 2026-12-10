@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pràctica d'anglès: 50 frases amb «do»</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --ok-bg: #dcfce7;
+      --ok-border: #16a34a;
+      --ok-text: #14532d;
+      --err-bg: #fee2e2;
+      --err-border: #dc2626;
+      --err-text: #7f1d1d;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 1.12rem;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .stats-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #e0e7ff;
+      color: #1e40af;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .controls-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      flex: 1;
+      min-width: 130px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .mode-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .question-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .prompt-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .prompt-text {
+      font-size: 1.22rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .blank {
+      display: inline-block;
+      min-width: 105px;
+      border-bottom: 3px solid var(--primary);
+      color: var(--primary);
+      padding: 0 8px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      font-size: 1.03rem;
+      font-weight: 600;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.08s, border-color 0.15s, background 0.15s;
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .option-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .option-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .feedback {
+      display: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.94rem;
+      line-height: 1.45;
+    }
+
+    .feedback.ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback.err {
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err-text);
+    }
+
+    .feedback-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .audio-btn {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid currentColor;
+      color: inherit;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .next-btn {
+      display: none;
+      width: 100%;
+      padding: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .next-btn:active {
+      background: var(--primary-dark);
+    }
+
+    .summary {
+      display: none;
+      text-align: center;
+      padding: 10px 4px;
+    }
+
+    .score-big {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 8px 0;
+    }
+
+    .mistake-list {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin: 14px 0;
+      font-size: 0.9rem;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .mistake-list ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .mistake-list li {
+      margin-bottom: 8px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid #e2e8f0;
+      padding-top: 10px;
+      margin-top: auto;
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: #dc2626;
+      text-decoration: underline;
+      font-size: 0.78rem;
+      cursor: pointer;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>50 frases amb «do»</h1>
+      <div class="stats-pill" id="globalStats">Encerts: 0%</div>
+    </header>
+
+    <div class="controls-bar">
+      <button class="mode-btn active" id="modeAll" onclick="setMode('all')">50 frases (aleatori)</button>
+      <button class="mode-btn" id="modeErrors" onclick="setMode('errors')">Repàs errors (0)</button>
+    </div>
+
+    <div id="quizArea">
+      <div class="progress-row">
+        <span class="badge" id="roundBadge">Ronda 1</span>
+        <span id="counterText">Frase 1 de 50</span>
+      </div>
+
+      <div class="question-box" style="margin-top: 10px;">
+        <div class="prompt-label">Completa el buit amb la forma correcta</div>
+        <p class="prompt-text" id="promptText"></p>
+      </div>
+
+      <div class="options" id="optionsContainer" style="margin-top: 12px;"></div>
+
+      <div class="feedback" id="feedbackBox" style="margin-top: 12px;">
+        <div class="feedback-header">
+          <span id="feedbackTitle"></span>
+          <button class="audio-btn" onclick="speakCurrent()">🔊 Escolta</button>
+        </div>
+        <div id="feedbackExplanation"></div>
+      </div>
+
+      <button class="next-btn" id="nextBtn" style="margin-top: 12px;" onclick="nextQuestion()">Següent frase →</button>
+    </div>
+
+    <div class="summary" id="summaryArea">
+      <h2 style="margin-top:0;">Ronda completada!</h2>
+      <div class="score-big" id="finalScore"></div>
+      <p id="finalMessage" style="color: var(--muted); margin-top: 0;"></p>
+      <div class="mistake-list" id="mistakeListBox"></div>
+      <div class="action-row">
+        <button class="next-btn" style="display:block;" onclick="startNewRound()">Nova ronda de 50 frases</button>
+        <button class="btn-secondary" id="retryErrorsBtn" onclick="setMode('errors')">Practicar només els errors</button>
+      </div>
+    </div>
+
+    <footer>
+      <span id="streakText">Ratxa actual: 0</span>
+      <button class="reset-link" onclick="resetStorage()">Reinicia estadístiques</button>
+    </footer>
+  </div>
+
+  <script>
+    const RULES = {
+      "I do": {
+        explanation: "Fem servir «I do» per a rutines, costums o accions que es repeteixen habitualment."
+      },
+      "I am doing": {
+        explanation: "Fem servir «I am doing» per a una acció en curs en el moment de parlar."
+      },
+      "I did": {
+        explanation: "Fem servir «I did» per a una acció completada en un moment concret del passat."
+      },
+      "I was doing": {
+        explanation: "Fem servir «I was doing» per descriure què s'estava fent en un moment passat."
+      },
+      "I have done": {
+        explanation: "Fem servir «I have done» per expressar que una acció ja està feta i connecta amb el present."
+      },
+      "I will do": {
+        explanation: "Fem servir «I will do» per a decisions espontànies, promeses o oferiments."
+      },
+      "I am going to do": {
+        explanation: "Fem servir «I am going to do» quan ja existeix un pla o una intenció prèvia."
+      },
+      "I would do": {
+        explanation: "Fem servir «I would do» per expressar el condicional en situacions hipotètiques."
+      },
+      "I should do": {
+        explanation: "Fem servir «I should do» per donar un consell o expressar una recomanació."
+      }
+    };
+
+    const SENTENCES = [
+      { id: 1, en: "Every morning before school, ___ a quick stretching routine.", ans: "I do" },
+      { id: 2, en: "Please wait a second, ___ my homework right now.", ans: "I am doing" },
+      { id: 3, en: "Yesterday afternoon ___ all the math exercises in the library.", ans: "I did" },
+      { id: 4, en: "At 7 p.m. yesterday, ___ the dishes when the phone rang.", ans: "I was doing" },
+      { id: 5, en: "Look at the table: ___ all the tasks you asked me for.", ans: "I have done" },
+      { id: 6, en: "Don't worry about the laundry, ___ it later tonight.", ans: "I will do" },
+      { id: 7, en: "Next month ___ a photography course at the civic center.", ans: "I am going to do" },
+      { id: 8, en: "If I had more free time on Sundays, ___ more painting.", ans: "I would do" },
+      { id: 9, en: "I have an exam tomorrow, so ___ one more practice test tonight.", ans: "I should do" },
+      { id: 10, en: "On Saturdays, ___ my grocery shopping at the local market.", ans: "I do" },
+      { id: 11, en: "Can I call you back? ___ a video call with my cousin right now.", ans: "I am doing" },
+      { id: 12, en: "Last week ___ a short presentation for English class.", ans: "I did" },
+      { id: 13, en: "While you were sleeping, ___ some extra reading in my room.", ans: "I was doing" },
+      { id: 14, en: "We can go out now because ___ my part of the project.", ans: "I have done" },
+      { id: 15, en: "The bag looks heavy; ___ it for you.", ans: "I will do" },
+      { id: 16, en: "This summer ___ a road trip with my family.", ans: "I am going to do" },
+      { id: 17, en: "In your place, ___ the exact same thing.", ans: "I would do" },
+      { id: 18, en: "My back hurts a bit; ___ some stretching exercises.", ans: "I should do" },
+      { id: 19, en: "Usually, ___ my revision notes on Sunday evenings.", ans: "I do" },
+      { id: 20, en: "Look! ___ a puzzle with my sister at the moment.", ans: "I am doing" },
+      { id: 21, en: "Two days ago ___ all my laundry before going to bed.", ans: "I did" },
+      { id: 22, en: "When the power went out, ___ my science homework on the laptop.", ans: "I was doing" },
+      { id: 23, en: "I'm ready to relax: ___ all my chores for today.", ans: "I have done" },
+      { id: 24, en: "Nobody is answering the door; ___ it if you want.", ans: "I will do" },
+      { id: 25, en: "Starting next Monday, ___ swimming twice a week.", ans: "I am going to do" },
+      { id: 26, en: "If I won the lottery, ___ whatever I wanted.", ans: "I would do" },
+      { id: 27, en: "It's getting late; ___ the rest of the work tomorrow.", ans: "I should do" },
+      { id: 28, en: "Every Tuesday and Thursday, ___ karate after class.", ans: "I do" },
+      { id: 29, en: "Don't distract me now; ___ a tricky calculation.", ans: "I am doing" },
+      { id: 30, en: "Yesterday morning ___ a big favor for a neighbor.", ans: "I did" },
+      { id: 31, en: "All morning yesterday, ___ research for my history essay.", ans: "I was doing" },
+      { id: 32, en: "You don't need to remind me; ___ it already.", ans: "I have done" },
+      { id: 33, en: "If you need help with the boxes, ___ them after lunch.", ans: "I will do" },
+      { id: 34, en: "Next term ___ a new coding workshop at school.", ans: "I am going to do" },
+      { id: 35, en: "Even if it rained, ___ the walk along the coast.", ans: "I would do" },
+      { id: 36, en: "To improve my English, ___ more listening practice every week.", ans: "I should do" },
+      { id: 37, en: "In my free time, ___ small craft projects at home.", ans: "I do" },
+      { id: 38, en: "Right now, ___ a quick review before the quiz starts.", ans: "I am doing" },
+      { id: 39, en: "Last night ___ everything carefully so there were no mistakes.", ans: "I did" },
+      { id: 40, en: "At noon yesterday, ___ some gardening in the yard.", ans: "I was doing" },
+      { id: 41, en: "Look, ___ the washing up; the kitchen is clean now.", ans: "I have done" },
+      { id: 42, en: "I'll take care of that email; ___ it in five minutes.", ans: "I will do" },
+      { id: 43, en: "This weekend ___ a big clean-up of my desk.", ans: "I am going to do" },
+      { id: 44, en: "If I had more time today, ___ all the bonus exercises.", ans: "I would do" },
+      { id: 45, en: "That looks risky; I don't think ___ it without asking.", ans: "I should do" },
+      { id: 46, en: "Whenever I travel, ___ a short journal entry every evening.", ans: "I do" },
+      { id: 47, en: "Quiet please, ___ an important phone call right now.", ans: "I am doing" },
+      { id: 48, en: "Earlier today ___ all the errands in town.", ans: "I did" },
+      { id: 49, en: "Yesterday at 6 p.m., ___ my room when my friend arrived.", ans: "I was doing" },
+      { id: 50, en: "Finally ___ all fifty practice sentences!", ans: "I have done" }
+    ];
+
+    const ALL_FORMS = Object.keys(RULES);
+    const STORAGE_KEY = "practica_do_50_v1";
+
+    let stats = loadStats();
+    let mode = "all";
+    let roundNumber = 1;
+    let queue = [];
+    let index = 0;
+    let roundCorrect = 0;
+    let roundMistakes = [];
+    let answered = false;
+
+    function loadStats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { total: 0, correct: 0, streak: 0, errorsById: {} };
+    }
+
+    function saveStats() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+      } catch (e) {}
+      updateHeader();
+    }
+
+    function updateHeader() {
+      const pct = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+      document.getElementById("globalStats").textContent = `Encerts: ${pct}% (${stats.correct}/${stats.total})`;
+      document.getElementById("streakText").textContent = `Ratxa actual: ${stats.streak}`;
+
+      const errCount = Object.keys(stats.errorsById).filter(id => stats.errorsById[id] > 0).length;
+      const errBtn = document.getElementById("modeErrors");
+      errBtn.textContent = `Repàs errors (${errCount})`;
+      errBtn.disabled = errCount === 0;
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function setMode(newMode) {
+      if (newMode === "errors") {
+        const errIds = Object.keys(stats.errorsById).filter(id => stats.errorsById[id] > 0);
+        if (errIds.length === 0) return;
+      }
+      mode = newMode;
+      roundNumber = 1;
+      document.getElementById("modeAll").classList.toggle("active", mode === "all");
+      document.getElementById("modeErrors").classList.toggle("active", mode === "errors");
+      startNewRound();
+    }
+
+    function startNewRound() {
+      let pool = SENTENCES;
+      if (mode === "errors") {
+        const errIds = Object.keys(stats.errorsById).filter(id => stats.errorsById[id] > 0);
+        pool = SENTENCES.filter(s => errIds.includes(String(s.id)));
+      }
+      queue = shuffle(pool);
+      index = 0;
+      roundCorrect = 0;
+      roundMistakes = [];
+
+      document.getElementById("summaryArea").style.display = "none";
+      document.getElementById("quizArea").style.display = "block";
+      document.getElementById("roundBadge").textContent = `Ronda ${roundNumber}`;
+      renderQuestion();
+    }
+
+    function formatSentence(sentenceText, fillValue) {
+      if (!fillValue) {
+        return sentenceText.replace("___", `<span class="blank">___</span>`);
+      }
+      return sentenceText.replace("___", `<span class="blank">${fillValue}</span>`);
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const item = queue[index];
+
+      document.getElementById("counterText").textContent = `Frase ${index + 1} de ${queue.length}`;
+      document.getElementById("promptText").innerHTML = formatSentence(item.en, null);
+
+      const fb = document.getElementById("feedbackBox");
+      fb.style.display = "none";
+      fb.className = "feedback";
+      document.getElementById("nextBtn").style.display = "none";
+
+      const distractors = shuffle(ALL_FORMS.filter(form => form !== item.ans)).slice(0, 4);
+      const fiveOptions = shuffle([item.ans, ...distractors]);
+
+      const container = document.getElementById("optionsContainer");
+      container.innerHTML = "";
+      fiveOptions.forEach((optText, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.dataset.value = optText;
+        btn.textContent = `${i + 1}. ${optText}`;
+        btn.onclick = () => checkAnswer(optText, item, btn);
+        container.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(chosenForm, item, clickedBtn) {
+      if (answered) return;
+      answered = true;
+
+      const allBtns = document.querySelectorAll(".option-btn");
+      allBtns.forEach(b => {
+        b.disabled = true;
+        if (b.dataset.value === item.ans) {
+          b.classList.add("correct");
+        }
+      });
+
+      const isCorrect = chosenForm === item.ans;
+      stats.total += 1;
+
+      const fb = document.getElementById("feedbackBox");
+      const title = document.getElementById("feedbackTitle");
+      const explanation = document.getElementById("feedbackExplanation");
+
+      if (isCorrect) {
+        roundCorrect += 1;
+        stats.correct += 1;
+        stats.streak += 1;
+        if (stats.errorsById[String(item.id)] > 0) {
+          stats.errorsById[String(item.id)] -= 1;
+        }
+        fb.classList.add("ok");
+        title.textContent = `✓ Correcte! (${item.ans})`;
+      } else {
+        clickedBtn.classList.add("wrong");
+        stats.streak = 0;
+        stats.errorsById[String(item.id)] = (stats.errorsById[String(item.id)] || 0) + 1;
+        roundMistakes.push(item);
+        fb.classList.add("err");
+        title.textContent = `✕ Resposta correcta: ${item.ans}`;
+      }
+
+      document.getElementById("promptText").innerHTML = formatSentence(item.en, item.ans);
+
+      explanation.textContent = RULES[item.ans].explanation;
+      fb.style.display = "block";
+      document.getElementById("nextBtn").style.display = "block";
+
+      saveStats();
+      speakCurrent();
+    }
+
+    function speakCurrent() {
+      if (!("speechSynthesis" in window)) return;
+      const item = queue[index];
+      if (!item) return;
+      window.speechSynthesis.cancel();
+      const fullSentence = item.en.replace("___", item.ans);
+      const utter = new SpeechSynthesisUtterance(fullSentence);
+      utter.lang = "en-US";
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function nextQuestion() {
+      index += 1;
+      if (index < queue.length) {
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    }
+
+    function showSummary() {
+      document.getElementById("quizArea").style.display = "none";
+      document.getElementById("summaryArea").style.display = "block";
+
+      const total = queue.length;
+      document.getElementById("finalScore").textContent = `${roundCorrect} / ${total}`;
+
+      const ratio = roundCorrect / total;
+      let msg = "Molt bona feina! Continua practicant les 50 frases.";
+      if (ratio === 1) msg = "Increïble! Ple d'encerts en aquesta ronda.";
+      else if (ratio < 0.6) msg = "Bon esforç! Fes una ullada als errors i torna-ho a intentar.";
+      document.getElementById("finalMessage").textContent = msg;
+
+      const listBox = document.getElementById("mistakeListBox");
+      if (roundMistakes.length === 0) {
+        listBox.innerHTML = "<strong>Cap error en aquesta ronda!</strong>";
+      } else {
+        const lis = roundMistakes
+          .map(m => `<li><strong>${m.ans}</strong> — ${m.en.replace("___", `<u>${m.ans}</u>`)}</li>`)
+          .join("");
+        listBox.innerHTML = `<strong>Frases per repassar (${roundMistakes.length}):</strong><ul>${lis}</ul>`;
+      }
+
+      const errCount = Object.keys(stats.errorsById).filter(id => stats.errorsById[id] > 0).length;
+      document.getElementById("retryErrorsBtn").style.display = errCount > 0 ? "block" : "none";
+      roundNumber += 1;
+    }
+
+    function resetStorage() {
+      stats = { total: 0, correct: 0, streak: 0, errorsById: {} };
+      saveStats();
+      if (mode === "errors") setMode("all");
+      else startNewRound();
+    }
+
+    updateHeader();
+    startNewRound();
+  </script>
+</body>
+</html>
